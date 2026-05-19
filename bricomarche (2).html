@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bricomarché Charmes – Devis & Commandes</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&family=Barlow+Condensed:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#D8001C;--redd:#a80015;--yellow:#F5A800;--dark:#1C1C1C;--muted:#999;--border:#E2E2E2;--bg:#F4F4F4;--white:#fff;--green:#2a8a4a;--gl:#e8f5ee;--blue:#1a5fa8;--bl:#e8f0fb}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--dark);min-height:100vh}
+
+/* ÉCRAN PROFIL */
+#profileScreen{position:fixed;inset:0;background:#111;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;overflow-y:auto}
+.ps-logo{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:38px;color:#fff;margin-bottom:4px}
+.ps-logo span{color:#F5A800}
+.ps-sub{font-size:11px;color:#888;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:36px}
+.ps-title{font-size:13px;color:#aaa;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:16px}
+.ps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;max-width:780px;width:100%}
+.ps-card{background:#1e1e1e;border:2px solid #333;border-radius:11px;padding:14px 8px;text-align:center;cursor:pointer;transition:all .17s}
+.ps-card:hover{border-color:var(--red);background:#2a2a2a;transform:translateY(-3px);box-shadow:0 6px 20px rgba(216,0,28,.25)}
+.ps-avatar{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:19px;color:#fff;margin:0 auto 9px}
+.ps-name{font-size:12px;font-weight:700;color:#fff;line-height:1.2}
+.ps-dept{font-size:10px;color:#666;margin-top:2px}
+
+/* CLAVIER PIN */
+#pinScreen{position:fixed;inset:0;background:#111;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center}
+.pin-back{position:absolute;top:20px;left:20px;color:#888;cursor:pointer;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.pin-back:hover{color:#fff}
+.pin-who{display:flex;flex-direction:column;align-items:center;margin-bottom:28px}
+.pin-av{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:24px;color:#fff;margin-bottom:10px}
+.pin-name{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;color:#fff}
+.pin-dots{display:flex;gap:12px;margin-bottom:28px}
+.pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid #555;transition:all .15s}
+.pin-dot.filled{background:var(--red);border-color:var(--red)}
+.pin-dot.error{background:#ff4444;border-color:#ff4444}
+.pin-err{font-size:12px;color:#ff4444;min-height:18px;margin-bottom:10px;text-align:center}
+.pin-pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px}
+.pin-btn{width:72px;height:72px;border-radius:50%;background:#1e1e1e;border:2px solid #333;color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .14s}
+.pin-btn:hover{background:#2a2a2a;border-color:#555;transform:scale(1.05)}
+.pin-btn:active{background:#333;transform:scale(.97)}
+.pin-btn.del{font-size:16px}
+.pin-btn.empty{opacity:0;pointer-events:none}
+
+/* HEADER */
+.hdr{background:#1a1a1a;display:flex;align-items:center;justify-content:space-between;padding:0 22px;height:60px;position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+.hdr-logo{display:flex;align-items:center}
+.hdr-logo-txt{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:20px;color:#fff}
+.hdr-logo-txt span{color:#F5A800}
+.hdr-sub{font-size:10px;color:#888;letter-spacing:1px;text-transform:uppercase;font-weight:600;margin-left:14px;padding-left:14px;border-left:1px solid #333}
+.hdr-r{display:flex;gap:8px;align-items:center}
+.seller-badge{display:flex;align-items:center;gap:7px;background:#2a2a2a;border:1px solid #3a3a3a;border-radius:8px;padding:5px 11px;cursor:pointer;transition:all .14s}
+.seller-badge:hover{border-color:#666}
+.sb-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:11px;color:#fff;flex-shrink:0}
+.sb-name{font-size:11px;font-weight:700;color:#fff}
+.sb-out{font-size:10px;color:#666;margin-left:3px}
+
+/* TABS */
+.tabs{display:flex;background:#111;border-top:1px solid #222;padding:0 22px}
+.tab{padding:10px 16px;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#555;cursor:pointer;border-bottom:3px solid transparent;transition:all .15s}
+.tab:hover{color:#ccc}.tab.active{color:#fff;border-bottom-color:var(--red)}
+
+/* LAYOUT */
+.app{display:grid;grid-template-columns:255px 1fr;min-height:calc(100vh - 94px)}
+.sb{background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;padding:13px 0}
+.sw{position:relative;padding:0 11px;margin-bottom:4px}
+.sw input{width:100%;padding:8px 10px 8px 27px;border:1.5px solid var(--border);border-radius:7px;font:12px 'Barlow',sans-serif;color:var(--dark);background:#fafafa;outline:none;transition:border-color .13s}
+.sw input:focus{border-color:var(--red);background:#fff;box-shadow:0 0 0 3px rgba(216,0,28,.08)}
+.sw input::placeholder{color:#bbb}
+.sw-ico{position:absolute;left:19px;top:50%;transform:translateY(-50%);font-size:11px;color:#bbb;pointer-events:none}
+.sc{font-size:10px;color:var(--muted);text-align:right;padding:2px 11px;min-height:16px}
+.sb-lbl{font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:0 17px;margin-bottom:5px}
+.dl{display:flex;flex-direction:column;gap:2px;padding:0 11px;max-height:calc(100vh - 240px);overflow-y:auto}
+.dl::-webkit-scrollbar{width:3px}.dl::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.di{padding:8px;border-radius:7px;cursor:pointer;border:2px solid transparent;display:flex;align-items:flex-start;gap:7px;transition:all .12s}
+.di:hover{background:var(--bg)}.di.active{background:#fff2f3;border-color:var(--red)}.di.hidden{display:none}
+.dbd{font-size:9px;font-weight:700;padding:2px 5px;border-radius:4px;text-transform:uppercase;flex-shrink:0;margin-top:1px}
+.dbd-d{background:var(--bl);color:var(--blue)}.dbd-c{background:var(--gl);color:var(--green)}
+.di-info{flex:1;min-width:0}.di-ref{font-weight:700;font-size:12px}
+.di-cl{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.di-am{font-weight:700;font-size:11px;margin-top:1px}
+.sb-foot{padding:11px;margin-top:auto;border-top:1px solid var(--border)}
+
+/* BOUTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:6px;font:700 11px 'Barlow',sans-serif;cursor:pointer;border:none;transition:all .14s;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:var(--redd);transform:translateY(-1px)}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:#1e6b38;transform:translateY(-1px)}
+.btn-yellow{background:var(--yellow);color:var(--dark)}.btn-yellow:hover{background:#d4910a}
+.btn-ghost{background:#efefef;color:var(--dark)}.btn-ghost:hover{background:#e2e2e2}
+.btn-ol{background:transparent;color:#bbb;border:2px solid #3a3a3a}.btn-ol:hover{border-color:#666;background:#2a2a2a}
+.btn-sm{padding:5px 10px;font-size:10px}.btn-lg{padding:10px 22px;font-size:13px}
+.ib{padding:5px 7px;border-radius:6px;background:#f0f0f0;color:#555;border:none;cursor:pointer;transition:all .12s;font-size:12px;line-height:1}
+.ib:hover{background:#e2e2e2}.ib.del:hover{background:#fde8e8;color:var(--red)}
+
+/* MAIN */
+.main{padding:22px;overflow-y:auto;background:var(--bg)}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.tb-l{display:flex;align-items:center;gap:10px}
+.doc-num{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:23px}
+.pill{padding:4px 10px;border-radius:14px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.pill-d{background:var(--bl);color:var(--blue)}.pill-c{background:var(--gl);color:var(--green)}
+.tb-r{display:flex;gap:6px;flex-wrap:wrap}
+.card{background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.09);padding:17px;margin-bottom:13px;border:1px solid var(--border)}
+.card-t{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.cbar{width:4px;height:14px;background:var(--red);border-radius:2px;flex-shrink:0}
+.fg{display:flex;flex-direction:column;gap:3px}
+.fl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:3px;display:block}
+.fi,.fs{padding:8px 10px;border:1.5px solid var(--border);border-radius:6px;font:13px 'Barlow',sans-serif;color:var(--dark);background:#fff;transition:border-color .13s;width:100%;outline:none}
+.fi:focus,.fs:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(216,0,28,.08)}
+.fi[readonly]{background:#f9f9f9;color:var(--muted)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+
+/* TABLE */
+.pt{width:100%;border-collapse:collapse}
+.pt thead tr{background:var(--dark);color:#fff}
+.pt thead th{padding:8px 9px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;text-align:left}
+.pt thead th.tr{text-align:right}.pt thead th.tc{text-align:center}
+.pt tbody tr{border-bottom:1px solid var(--border)}.pt tbody tr:hover{background:#fafafa}
+.pt td{padding:4px 3px;vertical-align:middle}
+.pi{width:100%;padding:7px 8px;border:1.5px solid transparent;border-radius:5px;font:13px 'Barlow',sans-serif;color:var(--dark);background:transparent;transition:all .12s;outline:none}
+.pi:focus{border-color:var(--red);background:#fff;box-shadow:0 0 0 2px rgba(216,0,28,.07)}
+.pi.tr{text-align:right}.pi.tc{text-align:center}
+.lt{text-align:right;font-weight:700;font-size:13px;padding-right:8px;min-width:75px}
+.ar td{padding:7px 3px;border-bottom:none}
+.tw{display:flex;justify-content:flex-end;margin-top:12px}
+.tt{width:255px}
+.tt td{padding:5px 8px;font-size:13px}
+.tt td:last-child{text-align:right;font-weight:600}
+.tt td:first-child{color:var(--muted)}
+.tf td{border-top:2px solid var(--dark);font-weight:800!important;font-size:15px!important;padding-top:8px!important}
+
+/* LIVRAISON */
+.lcard{background:linear-gradient(135deg,#f8f9ff,#eef1ff);border:1.5px solid #c7d2fe;border-radius:10px;padding:17px;margin-bottom:13px}
+
+/* BANNERS */
+.bok{background:linear-gradient(135deg,#2a8a4a,#1a6b35);color:#fff;border-radius:10px;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.binfo{background:#fff8e8;border:1.5px solid #f0c040;border-radius:7px;padding:8px 12px;font-size:12px;color:#7a5200;display:flex;align-items:center;gap:6px;margin-bottom:12px}
+
+/* EMPTY */
+.empty{text-align:center;padding:80px 20px;color:var(--muted)}
+
+/* MODALS */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;align-items:center;justify-content:center}
+.ov.open{display:flex}
+.modal{background:#fff;border-radius:12px;padding:24px;max-width:460px;width:94%;box-shadow:0 8px 32px rgba(0,0,0,.18);animation:mIn .17s ease}
+.modal-w{max-width:760px}
+@keyframes mIn{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.mt{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:19px;margin-bottom:4px}
+.md{color:var(--muted);font-size:12px;margin-bottom:16px}
+.mf{display:flex;gap:7px;justify-content:flex-end;margin-top:16px}
+
+/* TOAST */
+.tw2{position:fixed;bottom:16px;right:16px;z-index:500;display:flex;flex-direction:column;gap:5px}
+.toast{background:var(--dark);color:#fff;padding:9px 15px;border-radius:7px;font-size:12px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,.18);animation:tIn .18s ease}
+.toast.ok{background:var(--green)}.toast.err{background:var(--red)}
+@keyframes tIn{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ADMIN */
+.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.ac{background:#fff;border:1.5px solid var(--border);border-radius:9px;padding:13px;display:flex;align-items:center;gap:10px;transition:box-shadow .13s}
+.ac:hover{box-shadow:0 2px 10px rgba(0,0,0,.09)}
+.aav{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:14px;color:#fff;flex-shrink:0}
+.ai{flex:1;min-width:0}.an{font-weight:700;font-size:13px;margin-bottom:2px}.ad{font-size:11px;color:var(--muted)}
+.apwd{font-size:10px;color:#aaa;margin-top:2px;font-style:italic}
+
+/* BON CAISSE modal */
+.bcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:14px;max-height:55vh;overflow-y:auto}
+.bci{border:1.5px solid var(--border);border-radius:10px;padding:14px;text-align:center;background:#fff}
+.bcn{font-weight:700;font-size:13px;margin-bottom:4px;line-height:1.3;color:var(--dark)}
+.bcq{font-size:12px;color:var(--muted);margin-bottom:3px}
+.bcp{font-size:15px;font-weight:800;color:var(--red);margin-bottom:10px}
+.bcr{font-size:10px;color:var(--muted);margin-top:6px;letter-spacing:.3px}
+.bctb{background:var(--dark);color:#fff;border-radius:9px;padding:13px 18px;display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+
+/* AVATAR COLORS */
+.av0{background:#D8001C}.av1{background:#1a5fa8}.av2{background:#2a8a4a}.av3{background:#7c3aed}
+.av4{background:#b45309}.av5{background:#0891b2}.av6{background:#be185d}.av7{background:#15803d}
+.av8{background:#c2410c}.av9{background:#1d4ed8}.av10{background:#6d28d9}.av11{background:#0f766e}
+.av12{background:#b91c1c}.av13{background:#1e40af}.av14{background:#065f46}.av15{background:#7e22ce}
+.av16{background:#92400e}.av17{background:#164e63}.av18{background:#831843}.av19{background:#14532d}
+
+/* PRINT */
+@media print{
+  .hdr,.tabs,.sb,.topbar,.ar,.ib,.btn,.binfo,#adminView,.ov,#profileScreen,#pinScreen,
+  .card-ref-dates,.lcard-screen,.no-print,.card.no-print{display:none!important}
+  .app{grid-template-columns:1fr!important}.main{padding:0!important}
+  .card{box-shadow:none!important;page-break-inside:avoid;border:none!important;padding:0!important;margin-bottom:0!important}
+  body{background:#fff!important;font-size:11px}
+  .bok{display:none!important}
+  .print-header{display:block!important}
+  .print-client-box{display:flex!important}
+  .lcard{display:none!important}
+  @page{margin:10mm 12mm;size:A4}
+  /* Masquer les cards écran, afficher uniquement print */
+  #docEditor > .card:not(.card-ref-dates){display:none!important}
+  .lcard-screen{display:none!important}
+  .print-doc-body{display:block!important}
+}
+.print-header{display:none}
+.print-client-box{display:none}
+.print-doc-body{display:none}
+#bpa{display:none}
+@media print{#bpa.printing{display:block!important;position:fixed;inset:0;background:#fff;z-index:9999;padding:20px}}
+</style>
+</head>
+<body>
+
+<!-- ÉCRAN CHOIX PROFIL -->
+<div id="profileScreen">
+  <div class="ps-logo">BRICO<span>MARCHÉ</span></div>
+  <div class="ps-sub">Charmes · Choisissez votre profil</div>
+  <div class="ps-title">Qui êtes-vous ?</div>
+  <div class="ps-grid" id="profileGrid"></div>
+</div>
+
+<!-- ÉCRAN PIN -->
+<div id="pinScreen">
+  <div class="pin-back" onclick="backToProfiles()">← Retour</div>
+  <div class="pin-who">
+    <div class="pin-av" id="pinAv"></div>
+    <div class="pin-name" id="pinName"></div>
+  </div>
+  <div class="pin-dots" id="pinDots">
+    <div class="pin-dot"></div><div class="pin-dot"></div>
+    <div class="pin-dot"></div><div class="pin-dot"></div>
+  </div>
+  <div class="pin-err" id="pinErr"></div>
+  <div class="pin-pad">
+    <button class="pin-btn" onclick="pinKey('1')">1</button>
+    <button class="pin-btn" onclick="pinKey('2')">2</button>
+    <button class="pin-btn" onclick="pinKey('3')">3</button>
+    <button class="pin-btn" onclick="pinKey('4')">4</button>
+    <button class="pin-btn" onclick="pinKey('5')">5</button>
+    <button class="pin-btn" onclick="pinKey('6')">6</button>
+    <button class="pin-btn" onclick="pinKey('7')">7</button>
+    <button class="pin-btn" onclick="pinKey('8')">8</button>
+    <button class="pin-btn" onclick="pinKey('9')">9</button>
+    <button class="pin-btn empty"></button>
+    <button class="pin-btn" onclick="pinKey('0')">0</button>
+    <button class="pin-btn del" onclick="pinDel()">⌫</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-logo">
+    <div class="hdr-logo-txt">BRICO<span>MARCHÉ</span></div>
+    <span class="hdr-sub">Charmes</span>
+  </div>
+  <div class="hdr-r">
+    <div id="hdrBadge"></div>
+    <button class="btn btn-ol" onclick="openNew()">＋ Nouveau</button>
+    <button class="btn btn-red" onclick="window.print()">🖨 Imprimer</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" id="tab-docs" onclick="switchTab('docs')">📋 Documents</div>
+  <div class="tab" id="tab-admin" onclick="switchTab('admin')">⚙️ Administration</div>
+</div>
+
+<!-- DOCS VIEW -->
+<div id="docsView" class="app">
+  <aside class="sb">
+    <div class="sw">
+      <span class="sw-ico">🔍</span>
+      <input id="searchInput" placeholder="Rechercher client, n°…" oninput="filterDocs()">
+    </div>
+    <div class="sc" id="searchCount"></div>
+    <div class="sb-lbl">Documents</div>
+    <div class="dl" id="docList"></div>
+    <div class="sb-foot">
+      <button class="btn btn-red" style="width:100%;justify-content:center" onclick="openNew()">＋ Nouveau document</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="empty" id="emptyState">
+      <div style="font-size:46px;margin-bottom:12px">📋</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;color:#1C1C1C;margin-bottom:6px">Aucun document ouvert</div>
+      <p style="font-size:13px;margin-bottom:18px">Créez un nouveau devis pour commencer.</p>
+      <button class="btn btn-red btn-lg" onclick="openNew()">＋ Créer un document</button>
+    </div>
+
+    <div id="docEditor" style="display:none">
+
+      <!-- EN-TÊTE + CORPS IMPRESSION (style devis professionnel) -->
+      <div class="print-header">
+        <!-- ENTÊTE SOCIÉTÉ + DOC -->
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+          <div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:22px;color:#D8001C;letter-spacing:0.5px">BRICOMARCHÉ</div>
+            <div style="font-size:10px;font-weight:700;color:#1C1C1C;margin-top:1px">SAS SOCLEMA</div>
+            <div style="font-size:9px;color:#555;margin-top:4px;line-height:1.7">
+              235 RUE DES CHARMOTTES<br>
+              88130 CHARMES<br>
+              Tél. : 03 29 38 55 00<br>
+              N° SIRET : 75154124400024 / SIREN : 751541244<br>
+              N° TVA Européen : FR73751541244 – Code APE : 4752b
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div id="ph-type" style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:18px;text-transform:uppercase;letter-spacing:1px;color:#1C1C1C;border:2px solid #1C1C1C;padding:4px 12px;display:inline-block"></div>
+            <div id="ph-num" style="font-size:13px;font-weight:700;color:#D8001C;margin-top:6px"></div>
+            <div id="ph-date" style="font-size:10px;color:#666;margin-top:4px;line-height:1.6"></div>
+            <div id="ph-seller" style="font-size:10px;color:#666;margin-top:2px"></div>
+          </div>
+        </div>
+
+        <div style="border-top:2px solid #1C1C1C;border-bottom:1px solid #ccc;margin-bottom:10px"></div>
+
+      </div>
+
+      <!-- CORPS DU BON DE COMMANDE PRINT -->
+      <div class="print-doc-body">
+
+        <!-- INFOS CLIENT -->
+        <div class="print-client-box" style="gap:30px;align-items:flex-start;margin-bottom:12px;background:#f9f9f9;border:1px solid #e0e0e0;border-left:4px solid #D8001C;padding:10px 14px">
+          <div style="flex:1">
+            <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#999;margin-bottom:5px">Client</div>
+            <div id="pc-name" style="font-weight:700;font-size:13px;color:#1C1C1C"></div>
+            <div id="pc-addr" style="font-size:10px;color:#555;margin-top:2px;line-height:1.6"></div>
+            <div id="pc-phone" style="font-size:10px;color:#555;margin-top:2px"></div>
+            <div id="pc-email" style="font-size:10px;color:#555;margin-top:1px"></div>
+            <div id="pc-ref" style="font-size:9px;color:#aaa;margin-top:2px"></div>
+          </div>
+          <div id="pc-livr-wrap" style="display:none;text-align:right">
+            <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#999;margin-bottom:4px">Date de livraison prévue</div>
+            <div id="pc-livr" style="font-size:13px;font-weight:700;color:#1C1C1C"></div>
+          </div>
+        </div>
+
+        <!-- TABLEAU ARTICLES -->
+        <table style="width:100%;border-collapse:collapse;font-size:10px;margin-bottom:0">
+          <thead>
+            <tr style="background:#1C1C1C;color:#fff">
+              <th style="padding:6px 8px;text-align:left;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;width:38%">Libellé Article</th>
+              <th style="padding:6px 8px;text-align:center;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;width:12%">Référence</th>
+              <th style="padding:6px 8px;text-align:right;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;width:13%">PU TTC</th>
+              <th style="padding:6px 8px;text-align:center;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;width:8%">Qté</th>
+              <th style="padding:6px 8px;text-align:right;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;width:14%">Mt TTC</th>
+            </tr>
+          </thead>
+          <tbody id="printProductRows"></tbody>
+        </table>
+
+        <!-- BLOC BAS : TVA + TOTAUX + SIGNATURE -->
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:12px;gap:16px">
+
+          <!-- TABLEAU TVA (style document joint) -->
+          <table style="border-collapse:collapse;font-size:10px;flex:1;max-width:340px">
+            <thead>
+              <tr style="background:#1C1C1C;color:#fff">
+                <th style="padding:5px 8px;font-size:9px;font-weight:700;text-transform:uppercase;text-align:center">Taux TVA</th>
+                <th style="padding:5px 8px;font-size:9px;font-weight:700;text-transform:uppercase;text-align:right">Mt HT</th>
+                <th style="padding:5px 8px;font-size:9px;font-weight:700;text-transform:uppercase;text-align:right">Mt TVA</th>
+                <th style="padding:5px 8px;font-size:9px;font-weight:700;text-transform:uppercase;text-align:right">Mt TTC</th>
+              </tr>
+            </thead>
+            <tbody id="printTvaRows"></tbody>
+            <tfoot>
+              <tr style="background:#f0f0f0;font-weight:700">
+                <td style="padding:5px 8px;border:1px solid #ddd;font-size:9px">Total HT</td>
+                <td style="padding:5px 8px;border:1px solid #ddd;text-align:right" id="print-total-ht"></td>
+                <td style="padding:5px 8px;border:1px solid #ddd;text-align:right" id="print-total-tva"></td>
+                <td style="padding:5px 8px;border:1px solid #ddd;text-align:right" id="print-total-ttc2"></td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <!-- TOTAUX + ACOMPTE -->
+          <div style="min-width:240px">
+            <table style="border-collapse:collapse;font-size:10px;width:100%">
+              <tr>
+                <td style="padding:5px 10px;border:1px solid #ddd;background:#f5f5f5">Total HT</td>
+                <td style="padding:5px 10px;border:1px solid #ddd;text-align:right;font-weight:700" id="print-total-ht2"></td>
+              </tr>
+              <tr>
+                <td style="padding:5px 10px;border:1px solid #ddd;background:#f5f5f5">Total TVA</td>
+                <td style="padding:5px 10px;border:1px solid #ddd;text-align:right;font-weight:700" id="print-total-tva2"></td>
+              </tr>
+              <tr style="background:#fff3f3">
+                <td style="padding:6px 10px;border:1px solid #ddd;font-weight:800;color:#D8001C">Total TTC</td>
+                <td style="padding:6px 10px;border:1px solid #ddd;text-align:right;font-weight:800;font-size:12px;color:#D8001C" id="print-total-ttc"></td>
+              </tr>
+              <tr>
+                <td style="padding:6px 10px;border:1px solid #ddd;background:#f5f5f5;font-weight:700">Acompte versé</td>
+                <td style="padding:6px 10px;border:1px solid #ddd;text-align:right;min-width:100px">&nbsp;</td>
+              </tr>
+              <tr style="background:#1C1C1C;color:#fff">
+                <td style="padding:6px 10px;border:1px solid #333;font-weight:800">Reste à payer TTC</td>
+                <td style="padding:6px 10px;border:1px solid #333;text-align:right;font-weight:800;font-size:12px" id="print-reste"></td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- SIGNATURE -->
+        <div style="margin-top:20px;display:flex;justify-content:flex-end">
+          <div style="text-align:center">
+            <div style="font-size:10px;font-weight:700;color:#1C1C1C;margin-bottom:4px">Bon pour accord – Signature client :</div>
+            <div style="border-bottom:1px solid #1C1C1C;width:220px;margin:18px auto 4px"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="topbar">
+        <div class="tb-l">
+          <span class="doc-num" id="docNumDisplay"></span>
+          <span class="pill pill-c" id="docPill">Bon de commande</span>
+        </div>
+        <div class="tb-r">
+          <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨 Imprimer</button>
+          <button class="btn btn-ghost btn-sm" onclick="sendByMail()">✉️ Envoyer par mail</button>
+
+          <button class="btn btn-ghost btn-sm" id="bcBtn" style="display:none" onclick="openBonCaisse()">🛒 Bon caisse</button>
+          <button class="btn btn-green btn-sm" onclick="saveDoc()">💾 Enregistrer</button>
+        </div>
+      </div>
+
+      <div id="bannerOk" class="bok" style="display:none">
+        <div><strong style="font-size:15px;display:block;margin-bottom:2px">✅ Bon de commande validé</strong><span style="font-size:12px">Devis accepté — converti en bon de commande.</span></div>
+        <div id="bannerDate" style="font-size:11px;opacity:.8"></div>
+      </div>
+
+
+      <div class="card card-ref-dates no-print">
+        <div class="card-t"><div class="cbar"></div>Référence & Dates</div>
+        <div class="g4">
+          <div class="fg"><label class="fl">N° document</label><input class="fi" id="fNum" oninput="updHdr()"></div>
+          <div class="fg"><label class="fl">Type</label>
+            <select class="fs" id="fType" onchange="updHdr()" style="display:none">
+              <option value="commande" selected>Bon de commande</option>
+            </select>
+            <input class="fi" readonly value="Bon de commande" style="background:#f9f9f9;color:#999">
+          </div>
+          <div class="fg"><label class="fl">Date d'émission</label><input class="fi" type="date" id="fDate"></div>
+          <div class="fg"><label class="fl">Valable jusqu'au</label><input class="fi" type="date" id="fValidity" readonly></div>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <div class="card-t"><div class="cbar"></div>Informations Client</div>
+        <div class="g2" style="margin-bottom:10px">
+          <div class="fg"><label class="fl">Nom & Prénom / Société</label><input class="fi" id="fClientName" placeholder="Dupont Jean…"></div>
+          <div class="fg"><label class="fl">Adresse</label><input class="fi" id="fClientAddr" placeholder="Rue, CP, Ville"></div>
+        </div>
+        <div class="g3">
+          <div class="fg"><label class="fl">Téléphone</label><input class="fi" id="fClientPhone" type="tel" placeholder="06 XX XX XX XX"></div>
+          <div class="fg"><label class="fl">E-mail</label><input class="fi" id="fClientEmail" type="email" placeholder="client@email.com"></div>
+          <div class="fg"><label class="fl">N° Client</label><input class="fi" id="fClientRef" placeholder="CLI-042"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-t"><div class="cbar"></div>Détails de la commande</div>
+        <table class="pt">
+          <thead><tr>
+            <th style="width:40%">Désignation / Description</th>
+            <th style="width:16%">Référence</th>
+            <th class="tc" style="width:9%">Quantité</th>
+            <th class="tr" style="width:16%">Prix unitaire TTC (€)</th>
+            <th class="tr" style="width:16%">Total TTC</th>
+            <th style="width:3%"></th>
+          </tr></thead>
+          <tbody id="productRows"></tbody>
+          <tfoot><tr class="ar"><td colspan="6"><button class="btn btn-ghost btn-sm" onclick="addRow()">＋ Ajouter une ligne</button></td></tr></tfoot>
+        </table>
+        <div class="tw">
+          <table class="tt">
+            <input type="hidden" id="discPct" value="0">
+            <span id="tDisc" style="display:none"></span>
+            <tr class="tf"><td>TOTAL TTC</td><td id="tTotal">0,00 €</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="lcard lcard-screen">
+        <div class="card-t"><div class="cbar" style="background:#6366f1"></div>Délai de livraison</div>
+        <div style="max-width:280px">
+          <div class="fg"><label class="fl">Date de livraison prévue</label><input class="fi" type="date" id="fLivrDate"></div>
+        </div>
+        <input type="hidden" id="fLivrHeure" value="">
+        <input type="hidden" id="fLivrLieu" value="">
+        <input type="hidden" id="fLivrObs" value="">
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ADMIN VIEW -->
+<div id="adminView" style="display:none;padding:24px;background:var(--bg);min-height:calc(100vh - 94px)">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+    <div>
+      <h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px">⚙️ Gestion des vendeurs</h2>
+      <p style="font-size:12px;color:var(--muted);margin-top:3px">Modifiez noms, rayons et codes PIN.</p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost btn-sm" onclick="resetPins()" title="Réinitialise tous les PINs aux valeurs par défaut">🔄 Réinit. PINs</button>
+      <button class="btn btn-red" onclick="openAddSeller()">＋ Ajouter un vendeur</button>
+    </div>
+  </div>
+  <div class="ag" id="adminGrid"></div>
+</div>
+
+<!-- MODAL NOUVEAU DOC -->
+<div class="ov" id="mNew">
+  <div class="modal">
+    <div class="mt">📋 Nouveau bon de commande</div>
+    <div class="md">Un nouveau bon de commande sera créé.</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="fg"><label class="fl">Type</label>
+        <input class="fi" readonly value="Bon de commande" style="background:#f9f9f9;color:#999">
+        <input type="hidden" id="mNType" value="commande">
+      </div>
+      <div class="fg"><label class="fl">N° document</label><input class="fi" id="mNNum"></div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-ghost" onclick="closeModal('mNew')">Annuler</button>
+      <button class="btn btn-red" onclick="createDoc()">Créer</button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- MODAL BON CAISSE -->
+<div class="ov" id="mBonCaisse">
+  <div class="modal modal-w">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;flex-wrap:wrap;gap:8px">
+      <div><div class="mt">🛒 Bon de passage caisse</div><div class="md" id="bcSub" style="margin-bottom:0"></div></div>
+      <div style="display:flex;gap:7px">
+        <button class="btn btn-green btn-sm" onclick="printBonCaisse()">🖨 Imprimer</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('mBonCaisse')">Fermer</button>
+      </div>
+    </div>
+    <div class="bcg" id="bcGrid"></div>
+    <div class="bctb">
+      <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px">Total TTC</span>
+      <span id="bcTotal" style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:22px;color:#F5A800">0,00 €</span>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VENDEUR -->
+<div class="ov" id="mSeller">
+  <div class="modal">
+    <div class="mt" id="mSellerTtl">Modifier le vendeur</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+      <div class="fg"><label class="fl">Prénom / Nom</label><input class="fi" id="eSName" placeholder="Prénom Nom"></div>
+      <div class="fg"><label class="fl">Rayon / Service</label><input class="fi" id="eSdept" placeholder="Ex : Outillage, Jardin…"></div>
+      <div class="fg"><label class="fl">Code PIN (4 chiffres)</label>
+        <input class="fi" id="eSpwd" type="password" maxlength="4" placeholder="••••" style="letter-spacing:6px;font-size:18px">
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-ghost" onclick="closeModal('mSeller')">Annuler</button>
+      <button class="btn btn-red btn-sm" id="eDelBtn" style="display:none" onclick="deleteSeller()">🗑 Supprimer</button>
+      <button class="btn btn-green" onclick="saveSeller()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div id="bpa"></div>
+<div class="tw2" id="toastWrap"></div>
+
+<script>
+const COLORS=['#D8001C','#1a5fa8','#2a8a4a','#7c3aed','#b45309','#0891b2','#be185d','#15803d','#c2410c','#1d4ed8','#6d28d9','#0f766e','#b91c1c','#1e40af','#065f46','#7e22ce','#92400e','#164e63','#831843','#14532d'];
+
+const DEF_SELLERS=[
+  {id:'s1', name:'Anaïs',      dept:'', pin:'1204'},
+  {id:'s2', name:'Angélique',  dept:'', pin:'3817'},
+  {id:'s3', name:'Arnaud',     dept:'', pin:'7531'},
+  {id:'s4', name:'Christophe', dept:'', pin:'2946'},
+  {id:'s5', name:'Claude',     dept:'', pin:'6082'},
+  {id:'s6', name:'Elina',      dept:'', pin:'4719'},
+  {id:'s7', name:'Karine',     dept:'', pin:'8354'},
+  {id:'s8', name:'Loïc',       dept:'', pin:'1567'},
+  {id:'s9', name:'Loïc W.',    dept:'', pin:'9423'},
+  {id:'s10',name:'Margot',     dept:'', pin:'5638'},
+  {id:'s11',name:'Marlène',    dept:'', pin:'2791'},
+  {id:'s12',name:'Raphaël',    dept:'', pin:'4056'},
+  {id:'s13',name:'Syndic',     dept:'', pin:'8173'},
+  {id:'s14',name:'Tom',        dept:'', pin:'3620'},
+];
+
+// Charger sellers - fusion intelligente avec DEF_SELLERS pour garantir les bons pins
+let _stored = JSON.parse(localStorage.getItem('bm_s')||'null');
+let sellers;
+if(!_stored){
+  sellers = JSON.parse(JSON.stringify(DEF_SELLERS));
+} else {
+  // Pour chaque seller stocké, récupérer le pin depuis DEF_SELLERS si le pin stocké est '1234' ou manquant
+  sellers = _stored.map(s => {
+    const def = DEF_SELLERS.find(d => d.id === s.id);
+    const pin = (s.pin && s.pin !== '1234') ? s.pin : (def ? def.pin : s.pin || '1234');
+    return {...s, pin};
+  });
+  // Ajouter les vendeurs par défaut manquants
+  DEF_SELLERS.forEach(def => {
+    if(!sellers.find(s=>s.id===def.id)) sellers.push({...def});
+  });
+}
+localStorage.setItem('bm_s', JSON.stringify(sellers));
+
+let docs=JSON.parse(localStorage.getItem('bm_d')||'[]');
+let curId=null,rowCnt=0,editSId=null;
+let currentSeller=null;
+let pinTarget=null,pinEntry='';
+
+// ═══ INIT
+window.onload=()=>{
+  renderProfileGrid();
+  renderSB();
+  renderAdmin();
+};
+
+// ═══ TABS
+function switchTab(t){
+  ['docs','admin'].forEach(x=>{
+    document.getElementById('tab-'+x).classList.toggle('active',x===t);
+    document.getElementById(x==='docs'?'docsView':'adminView').style.display=x===t?(x==='docs'?'grid':'block'):'none';
+  });
+}
+
+// ═══ PROFILS
+function renderProfileGrid(){
+  document.getElementById('profileGrid').innerHTML=sellers.map((s,i)=>`
+    <div class="ps-card" onclick="selectProfile('${s.id}')">
+      <div class="ps-avatar" style="background:${COLORS[i%20]}">${ini(s.name)}</div>
+      <div class="ps-name">${s.name}</div>
+      ${s.dept?`<div class="ps-dept">${s.dept}</div>`:''}
+    </div>`).join('');
+}
+
+function selectProfile(id){
+  pinTarget=sellers.find(s=>s.id===id);
+  if(!pinTarget)return;
+  pinEntry='';
+  const i=sellers.indexOf(pinTarget);
+  document.getElementById('pinAv').textContent=ini(pinTarget.name);
+  document.getElementById('pinAv').style.background=COLORS[i%20];
+  document.getElementById('pinName').textContent=pinTarget.name;
+  document.getElementById('pinErr').textContent='';
+  updPinDots();
+  document.getElementById('profileScreen').style.display='none';
+  document.getElementById('pinScreen').style.display='flex';
+}
+
+function backToProfiles(){
+  pinTarget=null;pinEntry='';
+  document.getElementById('pinScreen').style.display='none';
+  document.getElementById('profileScreen').style.display='flex';
+}
+
+function pinKey(k){
+  if(pinEntry.length>=4)return;
+  pinEntry+=k;
+  updPinDots();
+  if(pinEntry.length===4)setTimeout(checkPin,120);
+}
+function pinDel(){pinEntry=pinEntry.slice(0,-1);updPinDots();document.getElementById('pinErr').textContent='';}
+
+function updPinDots(){
+  document.querySelectorAll('.pin-dot').forEach((d,i)=>{
+    d.classList.toggle('filled',i<pinEntry.length);
+    d.classList.remove('error');
+  });
+}
+
+function checkPin(){
+  if(pinEntry===pinTarget.pin){
+    currentSeller=pinTarget;
+    document.getElementById('pinScreen').style.display='none';
+    updSellerBadge();
+    if(docs.length)loadDoc(docs[docs.length-1].id);
+    toast('Bienvenue '+currentSeller.name+' !','ok');
+  } else {
+    document.querySelectorAll('.pin-dot').forEach(d=>d.classList.add('error'));
+    document.getElementById('pinErr').textContent='Code incorrect, réessayez';
+    pinEntry='';
+    setTimeout(()=>{updPinDots();document.getElementById('pinErr').textContent='';},900);
+  }
+}
+
+function updSellerBadge(){
+  const badge=document.getElementById('hdrBadge');
+  if(!currentSeller){badge.innerHTML='';return;}
+  const i=sellers.findIndex(s=>s.id===currentSeller.id);
+  badge.innerHTML=`<div class="seller-badge" onclick="switchSeller()">
+    <div class="sb-av" style="background:${COLORS[i%20]}">${ini(currentSeller.name)}</div>
+    <span class="sb-name">${currentSeller.name}</span>
+    <span class="sb-out">↩</span>
+  </div>`;
+}
+
+function switchSeller(){
+  currentSeller=null;pinTarget=null;pinEntry='';
+  updSellerBadge();
+  document.getElementById('profileScreen').style.display='flex';
+  renderProfileGrid();
+}
+
+// ═══ RECHERCHE
+function filterDocs(){
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  let v=0;
+  document.querySelectorAll('.di').forEach(el=>{
+    const ref=el.querySelector('.di-ref').textContent.toLowerCase();
+    const cl=el.querySelector('.di-cl').textContent.toLowerCase();
+    const ok=!q||ref.includes(q)||cl.includes(q);
+    el.classList.toggle('hidden',!ok);
+    if(ok)v++;
+  });
+  document.getElementById('searchCount').textContent=q?(v?v+' résultat'+(v>1?'s':''):'Aucun résultat'):'';
+}
+
+// ═══ SIDEBAR
+function renderSB(){
+  const el=document.getElementById('docList');
+  if(!docs.length){el.innerHTML='<div style="padding:8px 6px;font-size:11px;color:var(--muted)">Aucun document</div>';return;}
+  el.innerHTML=docs.slice().reverse().map(d=>`
+    <div class="di${d.id===curId?' active':''}" onclick="loadDoc('${d.id}')">
+      <span class="dbd dbd-c">BC</span>
+      <div class="di-info">
+        <div class="di-ref">${d.number}</div>
+        <div class="di-cl">${d.clientName||'Client non défini'}</div>
+        <div class="di-am">${eur(d.totalTTC||0)}</div>
+      </div>
+    </div>`).join('');
+  filterDocs();
+}
+
+// ═══ ADMIN
+function renderAdmin(){
+  document.getElementById('adminGrid').innerHTML=sellers.map((s,i)=>`
+    <div class="ac">
+      <div class="aav" style="background:${COLORS[i%20]}">${ini(s.name)}</div>
+      <div class="ai">
+        <div class="an">${s.name}</div>
+        <div class="ad">${s.dept||'<em style="color:#ccc">Rayon non défini</em>'}</div>
+        <div class="apwd">PIN : ${s.pin}</div>
+      </div>
+      <button class="ib" onclick="openEditSeller('${s.id}')">✏️</button>
+    </div>`).join('');
+}
+
+function openAddSeller(){
+  editSId=null;
+  document.getElementById('mSellerTtl').textContent='➕ Ajouter un vendeur';
+  document.getElementById('eSName').value='';
+  document.getElementById('eSdept').value='';
+  document.getElementById('eSpwd').value='';
+  document.getElementById('eDelBtn').style.display='none';
+  openModal('mSeller');
+}
+function openEditSeller(id){
+  editSId=id;const s=sellers.find(x=>x.id===id);
+  document.getElementById('mSellerTtl').textContent='✏️ Modifier : '+s.name;
+  document.getElementById('eSName').value=s.name;
+  document.getElementById('eSdept').value=s.dept;
+  document.getElementById('eSpwd').value=s.pin;
+  document.getElementById('eDelBtn').style.display='inline-flex';
+  openModal('mSeller');
+}
+function saveSeller(){
+  const name=document.getElementById('eSName').value.trim();
+  const dept=document.getElementById('eSdept').value.trim();
+  const pin=document.getElementById('eSpwd').value.trim();
+  if(!name){toast('Nom requis','err');return;}
+  if(pin&&(pin.length!==4||!/^\d{4}$/.test(pin))){toast('PIN = 4 chiffres exactement','err');return;}
+  if(editSId){
+    const s=sellers.find(x=>x.id===editSId);
+    s.name=name;s.dept=dept;if(pin)s.pin=pin;
+  } else {
+    const newPin=pin||String(Math.floor(1000+Math.random()*9000));
+    sellers.push({id:'s'+Date.now(),name,dept,pin:newPin});
+  }
+  sellers.sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+  localStorage.setItem('bm_s',JSON.stringify(sellers));
+  renderAdmin();renderProfileGrid();
+  closeModal('mSeller');toast('Vendeur enregistré','ok');
+}
+function deleteSeller(){
+  if(!editSId||!confirm('Supprimer ce vendeur ?'))return;
+  sellers=sellers.filter(x=>x.id!==editSId);
+  localStorage.setItem('bm_s',JSON.stringify(sellers));
+  renderAdmin();renderProfileGrid();
+  closeModal('mSeller');toast('Vendeur supprimé');
+}
+
+// ═══ NUM AUTO
+function genNum(type){
+  const p='BC';
+  const y=new Date().getFullYear();
+  const n=String(docs.length+1).padStart(3,'0');
+  return `${p}-${y}-${n}`;
+}
+
+// ═══ NOUVEAU DOC
+function openNew(){
+  document.getElementById('mNType').value='devis';
+  document.getElementById('mNNum').value=genNum('devis');
+  openModal('mNew');
+}
+function createDoc(){
+  const type='commande';
+  const number=document.getElementById('mNNum').value.trim()||genNum(type);
+  const today=new Date().toISOString().split('T')[0];
+  const val=new Date();val.setMonth(val.getMonth()+2);
+  const doc={
+    id:'doc_'+Date.now(),type,number,date:today,
+    validity:val.toISOString().split('T')[0],
+    clientName:'',clientAddr:'',clientPhone:'',clientEmail:'',clientRef:'',
+    sellerId:currentSeller?currentSeller.id:'',
+    products:[],discountPct:0,
+    livrDate:'',livrHeure:'',livrLieu:'',livrObs:'',
+    totalTTC:0,validated:false,validatedAt:null
+  };
+  docs.push(doc);saveDocs();closeModal('mNew');loadDoc(doc.id);toast('Document créé !','ok');
+}
+
+// ═══ LOAD DOC
+function loadDoc(id){
+  curId=id;const d=docs.find(x=>x.id===id);if(!d)return;
+  document.getElementById('emptyState').style.display='none';
+  document.getElementById('docEditor').style.display='block';
+  document.getElementById('fNum').value=d.number;
+  document.getElementById('fType').value=d.type;
+  document.getElementById('fDate').value=d.date;
+  document.getElementById('fValidity').value=d.validity;
+  document.getElementById('fClientName').value=d.clientName||'';
+  document.getElementById('fClientAddr').value=d.clientAddr||'';
+  document.getElementById('fClientPhone').value=d.clientPhone||'';
+  document.getElementById('fClientEmail').value=d.clientEmail||'';
+  document.getElementById('fClientRef').value=d.clientRef||'';
+  document.getElementById('discPct').value=d.discountPct||0;
+  document.getElementById('fLivrDate').value=d.livrDate||'';
+  document.getElementById('fLivrHeure').value=d.livrHeure||'';
+  document.getElementById('fLivrLieu').value=d.livrLieu||'';
+  document.getElementById('fLivrObs').value=d.livrObs||'';
+  rowCnt=0;document.getElementById('productRows').innerHTML='';
+  (d.products||[]).forEach(p=>addRow(p));
+  updHdr();recalc();
+  const ok=d.validated;
+  document.getElementById('bannerOk').style.display='none';
+  
+  
+  document.getElementById('bcBtn').style.display='inline-flex';
+  
+  // Mise à jour entête print
+  const seller=sellers.find(s=>s.id===d.sellerId);
+  document.getElementById('ph-num').textContent=d.number;
+  document.getElementById('ph-type').textContent='Bon de commande';
+  document.getElementById('ph-date').textContent='Émis le '+fdate(d.date)+(d.validity?' · Valable jusqu\'au '+fdate(d.validity):'');
+  document.getElementById('ph-seller').textContent=seller?'Vendeur : '+seller.name:'';
+  // Bloc client print
+  document.getElementById('pc-name').textContent=d.clientName||'';
+  document.getElementById('pc-addr').textContent=d.clientAddr||'';
+  document.getElementById('pc-phone').textContent=d.clientPhone?'📞 '+d.clientPhone:'';
+  document.getElementById('pc-email').textContent=d.clientEmail?'✉ '+d.clientEmail:'';
+  document.getElementById('pc-ref').textContent=d.clientRef?'N° client : '+d.clientRef:'';
+  if(d.livrDate){
+    document.getElementById('pc-livr').textContent=fdate(d.livrDate);
+    document.getElementById('pc-livr-wrap').style.display='block';
+  } else {
+    document.getElementById('pc-livr-wrap').style.display='none';
+  }
+  buildPrintTable(d);
+  renderSB();
+}
+
+// ═══ HEADER
+function updHdr(){
+  const num=document.getElementById('fNum').value;
+  const type=document.getElementById('fType').value;
+  document.getElementById('docNumDisplay').textContent=num;
+  const pill=document.getElementById('docPill');
+  pill.textContent='Bon de commande';
+  pill.className='pill pill-c';
+  document.getElementById('ph-num').textContent=num;
+  document.getElementById('ph-type').textContent='Bon de commande';
+  // Sync client print
+  const _d2=docs.find(x=>x.id===curId);
+  if(_d2){
+    document.getElementById('pc-name').textContent=document.getElementById('fClientName').value||'';
+    document.getElementById('pc-addr').textContent=document.getElementById('fClientAddr').value||'';
+    document.getElementById('pc-phone').textContent=document.getElementById('fClientPhone').value?'📞 '+document.getElementById('fClientPhone').value:'';
+    document.getElementById('pc-email').textContent=document.getElementById('fClientEmail').value?'✉ '+document.getElementById('fClientEmail').value:'';
+    document.getElementById('pc-ref').textContent=document.getElementById('fClientRef').value?'N° client : '+document.getElementById('fClientRef').value:'';
+  }
+}
+
+// ═══ LIGNES PRODUITS
+function addRow(data){
+  const id=rowCnt++;
+  const d=data||{designation:'',ref:'',qty:1,priceTTC:''};
+  const tr=document.createElement('tr');
+  tr.id='row_'+id;
+  tr.innerHTML=`
+    <td><input class="pi" placeholder="Désignation…" value="${esc(d.designation)}" oninput="recalc()"></td>
+    <td><input class="pi" placeholder="Réf. / EAN" value="${esc(d.ref||'')}" oninput="recalc()"></td>
+    <td><input class="pi tc" type="number" min="0" step="1" value="${d.qty||1}" oninput="recalcRow(${id})" style="width:60px"></td>
+    <td><input class="pi tr" type="number" min="0" step="0.01" placeholder="0,00 €" value="${d.priceTTC||''}" oninput="recalcRow(${id})" style="width:90px"></td>
+    <td class="lt" id="lt_${id}">${eur((d.qty||1)*(d.priceTTC||0))}</td>
+    <td><button class="ib del" onclick="removeRow(${id})">🗑</button></td>`;
+  document.getElementById('productRows').appendChild(tr);
+  if(data&&data.priceTTC)recalcRow(id);
+}
+function recalcRow(id){
+  const row=document.getElementById('row_'+id);if(!row)return;
+  const nums=row.querySelectorAll('input[type="number"]');
+  document.getElementById('lt_'+id).textContent=eur((parseFloat(nums[0].value)||0)*(parseFloat(nums[1].value)||0));
+  recalc();
+}
+function removeRow(id){const r=document.getElementById('row_'+id);if(r)r.remove();recalc();}
+function recalc(){
+  let total=0;
+  document.querySelectorAll('#productRows tr').forEach(row=>{
+    const nums=row.querySelectorAll('input[type="number"]');
+    if(nums.length<2)return;
+    total+=(parseFloat(nums[0].value)||0)*(parseFloat(nums[1].value)||0);
+  });
+  const disc=(parseFloat(document.getElementById('discPct').value)||0)/100;
+  const net=total*(1-disc);
+  document.getElementById('tDisc').textContent='- '+eur(total*disc);
+  document.getElementById('tTotal').textContent=eur(net);
+  const d=docs.find(x=>x.id===curId);if(d)d.totalTTC=net;
+}
+
+// ═══ SAVE
+function collectDoc(){
+  const d=docs.find(x=>x.id===curId);if(!d)return;
+  d.number=document.getElementById('fNum').value;
+  d.type=document.getElementById('fType').value;
+  d.date=document.getElementById('fDate').value;
+  d.validity=document.getElementById('fValidity').value;
+  d.clientName=document.getElementById('fClientName').value;
+  d.clientAddr=document.getElementById('fClientAddr').value;
+  d.clientPhone=document.getElementById('fClientPhone').value;
+  d.clientEmail=document.getElementById('fClientEmail').value;
+  d.clientRef=document.getElementById('fClientRef').value;
+  d.discountPct=parseFloat(document.getElementById('discPct').value)||0;
+  d.livrDate=document.getElementById('fLivrDate').value;
+  d.livrHeure=document.getElementById('fLivrHeure').value;
+  d.livrLieu=document.getElementById('fLivrLieu').value;
+  d.livrObs=document.getElementById('fLivrObs').value;
+  if(currentSeller)d.sellerId=currentSeller.id;
+  d.products=[];
+  document.querySelectorAll('#productRows tr').forEach(row=>{
+    const all=row.querySelectorAll('input');
+    const nums=row.querySelectorAll('input[type="number"]');
+    if(all.length<2)return;
+    d.products.push({
+      designation:all[0].value||'',
+      ref:all[1].value||'',
+      qty:parseFloat(nums[0].value)||0,
+      priceTTC:parseFloat(nums[1].value)||0
+    });
+  });
+  d.totalTTC=d.products.reduce((s,p)=>s+p.qty*p.priceTTC,0)*(1-d.discountPct/100);
+}
+function saveDoc(){
+  if(!curId)return;
+  collectDoc();
+  const d=docs.find(x=>x.id===curId);
+  if(d) buildPrintTable(d);
+  saveDocs();renderSB();toast('Enregistré ✓','ok');
+}
+function saveDocs(){localStorage.setItem('bm_d',JSON.stringify(docs));}
+
+// ═══ VALIDATION
+function confirmValidate(){
+  const d=docs.find(x=>x.id===curId);if(!d)return;
+  collectDoc();d.type='commande';d.validated=true;d.validatedAt=new Date().toISOString();
+  if(d.number.startsWith('DEV-'))d.number=d.number.replace('DEV-','BC-');
+  saveDocs();closeModal('mValidate');loadDoc(d.id);toast('✅ Transformé en bon de commande !','ok');
+}
+
+// ═══ BON CAISSE
+function openBonCaisse(){
+  collectDoc();const d=docs.find(x=>x.id===curId);if(!d)return;
+  const seller=sellers.find(s=>s.id===d.sellerId);
+  document.getElementById('bcSub').textContent=d.number+' · '+(d.clientName||'Client')+(seller?' · '+seller.name:'');
+  const grid=document.getElementById('bcGrid');grid.innerHTML='';
+  d.products.forEach(p=>{
+    if(!p.designation&&!p.ref)return;
+    const rawRef=(p.ref||'').trim();
+    const refForBarcode=rawRef.replace(/[^0-9]/g,'');
+    const cid='bc_'+Math.random().toString(36).slice(2,8);
+    const item=document.createElement('div');item.className='bci';
+    const totalLigne=(parseFloat(p.qty)||0)*(parseFloat(p.priceTTC)||0);
+    item.innerHTML=`
+      <div class="bcn">${p.designation||'—'}</div>
+      <div style="font-size:28px;font-weight:900;color:#1C1C1C;margin:6px 0 2px;font-family:'Barlow Condensed',sans-serif">x${p.qty}</div>
+      <div class="bcp">${eur(p.priceTTC)} / unité</div>
+      <div style="font-size:12px;color:#2a8a4a;font-weight:700;margin-bottom:8px">(Soit ${eur(totalLigne)} pour ${p.qty} quantité${parseFloat(p.qty)>1?'s':''})</div>
+      <div style="background:#fff;padding:8px 4px;border-radius:6px;margin:4px 0">
+        <canvas id="${cid}" style="width:100%;max-width:180px;display:block;margin:0 auto"></canvas>
+      </div>
+      <div class="bcr">Réf : ${rawRef||'—'}</div>`;
+    grid.appendChild(item);
+    setTimeout(()=>{
+      const c=document.getElementById(cid);if(!c)return;
+      try{
+        let val=rawRef||'0000000000000';
+        let fmt='CODE128';
+        if(/^\d{13}$/.test(refForBarcode)){val=refForBarcode;fmt='EAN13';}
+        else if(/^\d{8}$/.test(refForBarcode)){val=refForBarcode;fmt='EAN8';}
+        else if(rawRef){val=rawRef;fmt='CODE128';}
+        JsBarcode(c,val,{format:fmt,width:2.2,height:70,displayValue:true,fontSize:13,margin:6,background:'#ffffff',lineColor:'#000000'});
+      }catch(e){
+        c.parentNode.innerHTML='<div style="font-size:10px;color:#aaa;padding:8px">Code-barres indisponible</div>';
+      }
+    },100);
+  });
+  document.getElementById('bcTotal').textContent=eur(d.totalTTC);
+  openModal('mBonCaisse');
+}
+
+function printBonCaisse(){
+  collectDoc();const d=docs.find(x=>x.id===curId);if(!d)return;
+  const seller=sellers.find(s=>s.id===d.sellerId);
+  const area=document.getElementById('bpa');area.className='printing';
+  area.innerHTML=`<style>
+    @media print{body>*:not(#bpa){display:none!important}#bpa{display:block!important}}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Arial,sans-serif}
+    .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #D8001C;padding-bottom:12px;margin-bottom:16px}
+    .pl{font-size:24px;font-weight:900;color:#1C1C1C}.pl span{color:#D8001C}
+    .paddr{font-size:11px;color:#555;margin-top:4px;line-height:1.6}
+    .pm{text-align:right;font-size:12px;color:#555}
+    .ptitle{font-size:18px;font-weight:700;text-align:center;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;color:#1C1C1C;border-bottom:1px solid #eee;padding-bottom:8px}
+    .pg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+    .pi2{border:1.5px solid #e2e2e2;border-radius:8px;padding:12px;text-align:center;break-inside:avoid;background:#fff}
+    .pn{font-weight:700;font-size:12px;margin-bottom:4px;line-height:1.3}
+    .pq{font-size:11px;color:#888;margin-bottom:3px}
+    .pp{font-size:14px;font-weight:800;color:#D8001C;margin-bottom:8px}
+    .pr{font-size:10px;color:#aaa;margin-top:5px}
+    .pbc{background:#fff;padding:6px 2px;border-radius:4px}
+    .ptb{background:#1C1C1C;color:#fff;border-radius:8px;padding:13px 18px;display:flex;justify-content:space-between;align-items:center}
+    .lv{margin-top:12px;background:#f0f4ff;border:1px solid #c7d2fe;border-radius:7px;padding:10px 14px;font-size:12px;display:flex;gap:20px;flex-wrap:wrap}
+    .pf{margin-top:12px;font-size:10px;color:#aaa;display:flex;justify-content:space-between}
+  </style>
+  <div class="ph">
+    <div>
+      <div class="pl">BRICO<span>MARCHÉ</span> Charmes</div>
+      <div class="paddr">235 rue des Charmottes<br>88130 Charmes<br>Tél : 03 29 38 55 00</div>
+    </div>
+    <div class="pm">
+      <div style="font-weight:700;font-size:14px">${d.number}</div>
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-top:2px">${d.type==='commande'?'Bon de commande':'Devis'}</div>
+      <div style="margin-top:4px">Émis le ${fdate(d.validatedAt||d.date)}</div>
+      ${d.clientName?`<div style="margin-top:2px">Client : <strong>${d.clientName}</strong></div>`:''}
+      ${seller?`<div style="margin-top:2px">Vendeur : ${seller.name}</div>`:''}
+    </div>
+  </div>
+  <div class="ptitle">Bon de passage caisse</div>
+  <div class="pg" id="pg"></div>
+  ${d.livrDate?`<div class="lv">
+    <span>📦 <strong>Livraison :</strong> ${fdate(d.livrDate)}</span>
+    ${d.livrHeure?`<span><strong>Créneau :</strong> ${d.livrHeure}</span>`:''}
+    ${d.livrLieu?`<span><strong>Lieu :</strong> ${d.livrLieu}</span>`:''}
+    ${d.livrObs?`<span><strong>Obs. :</strong> ${d.livrObs}</span>`:''}
+  </div>`:''}
+  <div class="ptb">
+    <span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px">Total TTC</span>
+    <span style="font-size:22px;font-weight:900;color:#F5A800">${eur(d.totalTTC)}</span>
+  </div>
+  <div class="pf">
+    <span>Merci de présenter ce bon à la caisse avec les articles.</span>
+    <span>Imprimé le ${fdate(new Date().toISOString())}</span>
+  </div>`;
+
+  const pg=area.querySelector('#pg');
+  const proms=[];
+  d.products.forEach(p=>{
+    if(!p.designation&&!p.ref)return;
+    const rawRef=(p.ref||'').trim();
+    const refForBarcode=rawRef.replace(/[^0-9]/g,'');
+    const cid='pc_'+Math.random().toString(36).slice(2,8);
+    const div=document.createElement('div');div.className='pi2';
+    const pTotalLigne=(parseFloat(p.qty)||0)*(parseFloat(p.priceTTC)||0);
+    div.innerHTML=`
+      <div class="pn">${p.designation||'—'}</div>
+      <div style="font-size:26px;font-weight:900;color:#1C1C1C;margin:5px 0 2px;font-family:Arial,sans-serif">x${p.qty}</div>
+      <div class="pp">${eur(p.priceTTC)} / unité</div>
+      <div style="font-size:11px;color:#2a8a4a;font-weight:700;margin-bottom:7px">(Soit ${eur(pTotalLigne)} pour ${p.qty} quantité${parseFloat(p.qty)>1?'s':''})</div>
+      <div class="pbc"><canvas id="${cid}"></canvas></div>
+      <div class="pr">Réf : ${rawRef||'—'}</div>`;
+    pg.appendChild(div);
+    proms.push(new Promise(res=>{
+      setTimeout(()=>{
+        try{
+          const c=document.getElementById(cid);
+          if(!c){res();return;}
+          let val=rawRef||'0000000000000';
+          let fmt='CODE128';
+          if(/^\d{13}$/.test(refForBarcode)){val=refForBarcode;fmt='EAN13';}
+          else if(/^\d{8}$/.test(refForBarcode)){val=refForBarcode;fmt='EAN8';}
+          else if(rawRef){val=rawRef;fmt='CODE128';}
+          JsBarcode(c,val,{format:fmt,width:2.5,height:80,displayValue:true,fontSize:14,margin:8,background:'#ffffff',lineColor:'#000000'});
+        }catch(e){}
+        res();
+      },120);
+    }));
+  });
+  Promise.all(proms).then(()=>setTimeout(()=>{window.print();area.className='';area.innerHTML='';},300));
+}
+
+// ═══ ENVOI PAR MAIL
+function sendByMail(){
+  if(!curId){toast('Aucun document ouvert','err');return;}
+  collectDoc();
+  const d=docs.find(x=>x.id===curId);
+  if(!d) return;
+  const email=(d.clientEmail||'').trim();
+  if(!email){toast('Aucune adresse e-mail renseignee pour ce client','err');return;}
+  const seller=sellers.find(s=>s.id===d.sellerId);
+  const nl='%0A';
+  const subject=encodeURIComponent('Bon de commande '+d.number+' - Bricomarche Charmes');
+  let lines=[];
+  lines.push('Bonjour '+(d.clientName||'')+',');
+  lines.push('');
+  lines.push('Voici le recap de votre bon de commande.');
+  lines.push('');
+  lines.push('BON DE COMMANDE N: '+d.number);
+  lines.push('Date : '+fdate(d.date));
+  if(d.livrDate) lines.push('Livraison prevue : '+fdate(d.livrDate));
+  lines.push('');
+  d.products.filter(function(p){return p.designation||p.ref;}).forEach(function(p){
+    lines.push('- '+p.designation+(p.ref?' (Ref: '+p.ref+')':'')+'  x'+p.qty+'  '+eur(p.priceTTC)+' /unite  = '+eur(p.qty*p.priceTTC));
+  });
+  lines.push('');
+  lines.push('TOTAL TTC : '+eur(d.totalTTC));
+  lines.push('');
+  lines.push('Cordialement,');
+  if(seller) lines.push(seller.name);
+  lines.push('Bricomarche Charmes');
+  lines.push('235 rue des Charmottes - 88130 Charmes');
+  lines.push('Tel : 03 29 38 55 00');
+  var body=lines.join(nl);
+  window.location.href='mailto:'+email+'?subject='+subject+'&body='+body;
+  toast('Ouverture messagerie...','ok');
+}
+
+// ═══ BUILD PRINT TABLE
+function buildPrintTable(d){
+  const tbody=document.getElementById('printProductRows');
+  if(!tbody) return;
+  tbody.innerHTML='';
+  let totalTTC=0;
+  const TVA_RATE=0.20;
+  (d.products||[]).forEach(function(p,i){
+    if(!p.designation&&!p.ref) return;
+    const qty=parseFloat(p.qty)||0;
+    const puTTC=parseFloat(p.priceTTC)||0;
+    const mtTTC=qty*puTTC;
+    totalTTC+=mtTTC;
+    const tr=document.createElement('tr');
+    tr.style.background=i%2===0?'#fff':'#f9f9f9';
+    tr.innerHTML=
+      '<td style="padding:5px 8px;border-bottom:1px solid #eee;font-size:10px"><strong>'+(p.designation||'—')+'</strong></td>'+
+      '<td style="padding:5px 8px;border-bottom:1px solid #eee;text-align:center;font-size:10px;color:#666">'+(p.ref||'—')+'</td>'+
+      '<td style="padding:5px 8px;border-bottom:1px solid #eee;text-align:right;font-size:10px">'+eur(puTTC)+'</td>'+
+      '<td style="padding:5px 8px;border-bottom:1px solid #eee;text-align:center;font-size:11px;font-weight:800">'+qty+'</td>'+
+      '<td style="padding:5px 8px;border-bottom:1px solid #eee;text-align:right;font-size:10px;font-weight:700">'+eur(mtTTC)+'</td>';
+    tbody.appendChild(tr);
+  });
+  // Calculs HT / TVA
+  const totalHT=totalTTC/(1+TVA_RATE);
+  const totalTVA=totalTTC-totalHT;
+  // Tableau TVA
+  const tvaBody=document.getElementById('printTvaRows');
+  if(tvaBody){
+    tvaBody.innerHTML='<tr>'+
+      '<td style="padding:5px 8px;border:1px solid #ddd;text-align:center">20,00 %</td>'+
+      '<td style="padding:5px 8px;border:1px solid #ddd;text-align:right">'+eur(totalHT)+'</td>'+
+      '<td style="padding:5px 8px;border:1px solid #ddd;text-align:right">'+eur(totalTVA)+'</td>'+
+      '<td style="padding:5px 8px;border:1px solid #ddd;text-align:right">'+eur(totalTTC)+'</td>'+
+    '</tr>';
+  }
+  // Totaux colonne droite
+  ['print-total-ht','print-total-ht2'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=eur(totalHT);});
+  ['print-total-tva','print-total-tva2'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=eur(totalTVA);});
+  ['print-total-ttc','print-total-ttc2'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=eur(totalTTC);});
+  var reste=document.getElementById('print-reste');
+  if(reste) reste.textContent=eur(totalTTC);
+}
+
+// ═══ RESET PINS
+function resetPins(){
+  if(!confirm('Réinitialiser tous les PINs aux valeurs par défaut ?'))return;
+  sellers = sellers.map(s => {
+    const def = DEF_SELLERS.find(d => d.id === s.id);
+    return def ? {...s, pin: def.pin} : s;
+  });
+  localStorage.setItem('bm_s', JSON.stringify(sellers));
+  renderAdmin();
+  toast('PINs réinitialisés','ok');
+}
+
+// ═══ MODALES
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+// ═══ TOAST
+function toast(msg,type=''){
+  const el=document.createElement('div');
+  el.className='toast'+(type?' '+type:'');
+  el.textContent=msg;
+  document.getElementById('toastWrap').appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+
+// ═══ UTILS
+function eur(v){return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(v||0);}
+function fdate(iso){return iso?new Date(iso).toLocaleDateString('fr-FR'):'';}
+function ini(n){return n.trim().split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2);}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;');}
+
+setInterval(()=>{if(curId){collectDoc();saveDocs();}},60000);
+</script>
+</body>
+</html>
